@@ -5,7 +5,7 @@ import { users, admins } from '@/lib/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { createAdminToken } from '@/lib/auth/admin';
 
-// Find an active admin matching any of the Clerk user's emails
+// Find an active admin matching any of the Clerk user's verified emails
 async function findActiveAdmin(clerkEmails: string[]) {
   if (clerkEmails.length === 0) return null;
 
@@ -34,7 +34,10 @@ export async function GET() {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    const emails = clerkUser.emailAddresses.map((e) => e.emailAddress);
+    // Verified addresses only: anyone can attach an unverified address (an admin's, say) to their own Clerk account
+    const emails = clerkUser.emailAddresses
+      .filter((e) => e.verification?.status === 'verified')
+      .map((e) => e.emailAddress);
     const match = await findActiveAdmin(emails);
 
     return NextResponse.json({ isAdmin: !!match });
@@ -52,7 +55,10 @@ export async function POST() {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    const emails = clerkUser.emailAddresses.map((e) => e.emailAddress);
+    // Verified addresses only: anyone can attach an unverified address (an admin's, say) to their own Clerk account
+    const emails = clerkUser.emailAddresses
+      .filter((e) => e.verification?.status === 'verified')
+      .map((e) => e.emailAddress);
     const match = await findActiveAdmin(emails);
 
     if (!match) {

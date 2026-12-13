@@ -44,6 +44,7 @@ npm run db:push
 ```
 
 ### 4. Seed database
+Ajoutez d'abord `ADMIN_SEED_PASSWORD=<un mot de passe fort>` dans .env.local (aucune valeur par défaut). Attention : le seed vide la base avant de la remplir.
 ```bash
 npm run db:seed
 ```
@@ -56,7 +57,7 @@ npm run dev
 ## 🔐 Login Admin
 URL: http://localhost:3000/admin/login
 
-Email: admin@allianceshipping.com
-Password: admin123
+Email: stanleywendeljoseph@gmail.com (créé par `npm run db:seed`)
+Password: la valeur de `ADMIN_SEED_PASSWORD` dans .env.local (jamais affichée ni renvoyée)
 
 ## ✅ Système 100% Complet!

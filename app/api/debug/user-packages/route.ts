@@ -3,9 +3,13 @@ import { db } from '@/lib/db';
 import { packages, users, packageRequests } from '@/lib/db/schema';
 import { auth } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
+import { devOnly } from '@/lib/utils/dev-only';
 
-// Debug endpoint to check user and packages
+// Debug endpoint to check user and packages (local development only: it dumps every user and package)
 export async function GET(request: NextRequest) {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+
   try {
     // Get current user from Clerk
     const { userId: clerkUserId } = await auth();

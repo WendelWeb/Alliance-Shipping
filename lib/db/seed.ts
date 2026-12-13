@@ -25,6 +25,12 @@ import bcrypt from 'bcryptjs';
 async function seed() {
   console.log('🌱 Starting database seed...');
 
+  // No fallback password: checked before anything is cleared
+  const adminPassword = process.env.ADMIN_SEED_PASSWORD;
+  if (!adminPassword) {
+    throw new Error('ADMIN_SEED_PASSWORD is not set. Add it to .env.local, then run the seed again.');
+  }
+
   try {
     // 0. Clear existing data
     console.log('Clearing existing data...');
@@ -61,7 +67,6 @@ async function seed() {
       .returning();
 
     // 2. Create Admin Record
-    const adminPassword = process.env.ADMIN_SEED_PASSWORD || 'Alliance$hip2026!';
     const hashedPassword = await bcrypt.hash(adminPassword, 12);
     const [adminRecord] = await db.insert(admins).values({
       userId: superAdminUser.id,
@@ -78,7 +83,7 @@ async function seed() {
       isActive: true,
     }).returning();
 
-    console.log(`✅ Super admin created: stanleywendeljoseph@gmail.com / ${adminPassword}`);
+    console.log('✅ Super admin created: stanleywendeljoseph@gmail.com (password from ADMIN_SEED_PASSWORD)');
 
     // 3. Create Service Fees (Default)
     console.log('Creating default service fees...');
@@ -302,7 +307,7 @@ async function seed() {
     console.log('\n✅ Ready to use!');
     console.log('\n🔐 Admin Login:');
     console.log('   Email: stanleywendeljoseph@gmail.com');
-    console.log(`   Password: ${adminPassword}`);
+    console.log('   Password: the value of ADMIN_SEED_PASSWORD');
   } catch (error) {
     console.error('❌ Error seeding database:', error);
     throw error;

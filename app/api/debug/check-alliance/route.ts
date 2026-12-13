@@ -3,8 +3,13 @@ import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { getAllianceShippingUserId, ALLIANCE_SHIPPING_EMAIL } from '@/lib/utils/package-transfer';
+import { devOnly } from '@/lib/utils/dev-only';
 
+// Debug endpoint (local development only)
 export async function GET() {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+
   try {
     // Method 1: Using the utility function
     const utilityResult = await getAllianceShippingUserId();

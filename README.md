@@ -224,6 +224,14 @@ Search for `AI IMAGE PROMPT` in the code to find them.
 - Edge (latest)
 - Mobile browsers
 
+## Admin bootstrap and security
+
+- `/api/setup`, `/api/setup/alliance-account`, `/api/debug/*` and `/api/test-email` only exist under `npm run dev`. On Vercel (production and preview) and with `npm start`, the middleware and the routes themselves answer 404 before touching the database.
+- There is no default admin password. `npm run db:seed` (which wipes the database first) and `POST /api/setup` on a local dev server take the password from `ADMIN_SEED_PASSWORD` in `.env.local`. Neither one prints or returns it.
+- `/api/setup` also needs a Clerk session: sign in on the local site, then run `fetch('/api/setup', { method: 'POST' })` in the browser console.
+- In production, change an admin password in **Admin Management → Edit** (super admin only). An active admin can also open the back office without a password from the **Admin Dashboard** button on `/profile`, if their Clerk email is verified and matches their admin account.
+- Cron routes refuse every call when `CRON_SECRET` is not set. Vercel Cron sends it as `Authorization: Bearer <CRON_SECRET>`.
+
 ## Deployment
 
 ### Vercel (Recommended)

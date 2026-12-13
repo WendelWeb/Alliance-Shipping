@@ -2,9 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { packageTransfers, packages, users } from '@/lib/db/schema';
 import { eq, and, gte, lte, sql, desc, or, like } from 'drizzle-orm';
+import { getAdminSession } from '@/lib/auth/admin';
 
 export async function GET(request: NextRequest) {
   try {
+    // Same check as every other admin route: do not rely on the middleware alone
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
 
     // Filters

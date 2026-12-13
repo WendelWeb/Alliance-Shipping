@@ -3,9 +3,13 @@ import { db } from '@/lib/db';
 import { users, admins } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
+import { devOnly } from '@/lib/utils/dev-only';
 
-// GET - Check admin status
+// GET - Check admin status (local development only)
 export async function GET() {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+
   try {
     const adminList = await db
       .select({
@@ -27,8 +31,17 @@ export async function GET() {
   }
 }
 
-// POST - Seed or reset admin password
+// POST - Seed or reset admin password (local development only)
 export async function POST() {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+
+  // No fallback: the password only comes from the environment and is never sent back
+  const password = process.env.ADMIN_SEED_PASSWORD;
+  if (!password) {
+    return NextResponse.json({ error: 'ADMIN_SEED_PASSWORD is not set' }, { status: 400 });
+  }
+
   try {
     // 1. Create Alliance Shipping system account (for unclaimed packages)
     const asEmail = 'allianceshipping26@gmail.com';
@@ -54,7 +67,6 @@ export async function POST() {
 
     // 2. Create/reset admin user
     const email = 'stanleywendeljoseph@gmail.com';
-    const password = process.env.ADMIN_SEED_PASSWORD || 'Alliance$hip2026!';
     const hashedPassword = await bcrypt.hash(password, 12);
 
     // Find user
@@ -95,7 +107,7 @@ export async function POST() {
       return NextResponse.json({
         success: true,
         action: 'password_reset',
-        message: `Password reset for ${email}. New password: ${password}`,
+        message: `Password reset for ${email} to the value of ADMIN_SEED_PASSWORD.`,
       });
     }
 
@@ -121,7 +133,7 @@ export async function POST() {
     return NextResponse.json({
       success: true,
       action: 'created',
-      message: `Super admin created. Login: ${email} / ${password}. Alliance Shipping system account: ${asEmail}`,
+      message: `Super admin created for ${email} with the password from ADMIN_SEED_PASSWORD. Alliance Shipping system account: ${asEmail}`,
     });
   } catch (error: any) {
     console.error('Setup error:', error);

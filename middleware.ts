@@ -27,7 +27,14 @@ const isPublicRoute = createRouteMatcher([
   '/admin/login',
   '/api/admin/login',
   '/api/admin/logout',
-  '/api/setup',
+]);
+
+// Setup, debug and test endpoints: local `next dev` only. Elsewhere they answer 404
+// before Clerk or the route runs (each route also checks this itself, see lib/utils/dev-only.ts).
+const isDevOnlyRoute = createRouteMatcher([
+  '/api/setup(.*)',
+  '/api/debug(.*)',
+  '/api/test-email(.*)',
 ]);
 
 // Admin page routes (not API)
@@ -58,6 +65,11 @@ async function verifyAdminJwt(request: NextRequest): Promise<boolean> {
 
 export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
+
+  // --- Setup, debug and test endpoints: not reachable outside local development ---
+  if (isDevOnlyRoute(request) && process.env.NODE_ENV !== 'development') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
 
   // --- Admin page routes (except login) ---
   if (isAdminPage(pathname) && pathname !== '/admin/login') {

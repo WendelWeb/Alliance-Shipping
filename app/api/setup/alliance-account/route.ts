@@ -2,9 +2,13 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { users } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { devOnly } from '@/lib/utils/dev-only';
 
-// POST - Create Alliance Shipping system account
+// POST - Create Alliance Shipping system account (local development only)
 export async function POST() {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+
   try {
     const asEmail = 'allianceshipping26@gmail.com';
 

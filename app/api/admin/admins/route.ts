@@ -4,6 +4,12 @@ import { admins, users } from '@/lib/db/schema';
 import { getAdminSession, hashPassword, hasPermission } from '@/lib/auth/admin';
 import { eq } from 'drizzle-orm';
 
+// Never send a password hash back to the browser
+function withoutPassword<T extends { password: string | null }>(admin: T): Omit<T, 'password'> {
+  const { password: _password, ...rest } = admin;
+  return rest;
+}
+
 const DEFAULT_PERMISSIONS: Record<string, any> = {
   super_admin: {
     users: { read: true, create: true, update: true, delete: true, block: true },
@@ -153,7 +159,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       admin: {
-        ...newAdmin,
+        ...withoutPassword(newAdmin),
         user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName },
       },
     }, { status: 201 });
@@ -227,7 +233,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ admin: updatedAdmin });
+    return NextResponse.json({ admin: withoutPassword(updatedAdmin) });
   } catch (error) {
     console.error('Error updating admin:', error);
     return NextResponse.json({ error: 'Failed to update admin' }, { status: 500 });
@@ -273,7 +279,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Admin not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, admin: deactivated });
+    return NextResponse.json({ success: true, admin: withoutPassword(deactivated) });
   } catch (error) {
     console.error('Error deactivating admin:', error);
     return NextResponse.json({ error: 'Failed to deactivate admin' }, { status: 500 });

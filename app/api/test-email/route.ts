@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/email/service';
+import { devOnly } from '@/lib/utils/dev-only';
 
 /**
- * TEST EMAIL ENDPOINT
+ * TEST EMAIL ENDPOINT (local development only: 404 in production)
  *
  * Usage:
  * 1. Visitez: http://localhost:3000/api/test-email?to=votre-email@example.com
@@ -12,6 +13,9 @@ import { sendEmail } from '@/lib/email/service';
  * Cet endpoint envoie un email de test pour vérifier la configuration.
  */
 export async function GET(request: NextRequest) {
+  const blocked = devOnly();
+  if (blocked) return blocked;
+
   const searchParams = request.nextUrl.searchParams;
   const testEmail = searchParams.get('to');
 
