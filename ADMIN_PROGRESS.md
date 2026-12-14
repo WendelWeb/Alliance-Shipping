@@ -35,7 +35,7 @@
 2. ✅ `app/admin/middleware.ts` - Protection routes admin
 
 3. ✅ `app/api/admin/login/route.ts` - API login:
-   - Hardcoded admin dev (admin@allianceshipping.com / admin123)
+   - Hardcoded admin dev (admin@allianceshipping.com / [removed])
    - Code commenté pour DB réelle
    - Session JWT
 
@@ -147,7 +147,7 @@ lib/auth/
 - ✅ Session management
 - ✅ Password hashing ready
 - ✅ Permission system structure
-- ✅ Dev admin hardcoded (admin@allianceshipping.com / admin123)
+- ✅ Dev admin hardcoded (admin@allianceshipping.com / [removed])
 
 ### Dashboard:
 - ✅ Stats overview (4 metrics)
@@ -331,7 +331,7 @@ Tous les écrans utilisent des données mock pour démonstration:
 ### Login Admin Dev:
 ```
 Email: admin@allianceshipping.com
-Password: admin123
+Password: [removed]
 ```
 
 ### Routes Publiques:
